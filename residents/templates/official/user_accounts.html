@@ -1,0 +1,70 @@
+{% extends 'official/admin_base.html' %}
+{% block title %}User Accounts{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Manage User Accounts</h1>
+    <p class="page-subtitle">Create, edit, and manage barangay official accounts</p>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <div class="search-bar">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" class="form-control" placeholder="Search by name, username, or email...">
+            </div>
+            <a href="#" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i> Add User</a>
+        </div>
+        
+        <div class="table-filters">
+            <!-- Filter by status -->
+            <select class="form-select filter-dropdown">
+                <option selected>All Status</option>
+                <option>Active</option>
+                <option>Inactive</option>
+            </select>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in accounts %}
+                <tr>
+                    <td><strong>{{ account.username }}</strong></td>
+                    <td>{{ account.first_name }} {{ account.last_name }}</td>
+                    <td>{{ account.email }}</td>
+                    <td>
+                        {% if account.is_superuser %}
+                            <span class="badge-status badge-admin">Admin</span>
+                        {% elif account.is_official %}
+                            <span class="badge-status badge-official">Official</span>
+                        {% else %}
+                            <span class="badge-status badge-staff">Staff</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if account.is_active %}
+                            <span class="badge-status badge-active">Active</span>
+                        {% else %}
+                            <span class="badge-status badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ account.last_login|date:"m/d/Y" }}</td>
+                    <td>
+                        <a href="#" class="action-btn" title="Edit"><i class="bi bi-pencil-fill"></i></a>
+                        <a href="#" class="action-btn delete" title="Deactivate"><i class="bi bi-trash-fill"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

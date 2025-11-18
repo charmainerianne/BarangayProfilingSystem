@@ -1,0 +1,53 @@
+{% extends 'official/official_base.html' %}
+{% block title %}Family Relationships{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="page-title">Family Relationships</h1>
+            <p class="page-subtitle">Manage family relationship details</p>
+        </div>
+        <a href="#" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i> Add Family</a>
+    </div>
+
+    <div class="table-filters pb-0 border-0">
+        <div class="search-bar">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" class="form-control" placeholder="Search by family name, head of family, or address...">
+        </div>
+    </div>
+
+    <div class="family-card-grid mt-4">
+        {% for family in families %}
+        <div class="family-card">
+            <div class="family-card-header">
+                <div>
+                    <span class="id-text">ID: FAM{{ family.id|stringformat:"03d" }}</span>
+                </div>
+                <a href="#" class="action-btn"><i class="bi bi-pencil-fill"></i></a>
+            </div>
+            <div class="info-group">
+                <div class="label">Head of Family</div>
+                <div class="value">{{ family.head_of_family.user.first_name }} {{ family.head_of_family.user.last_name }}</div>
+            </div>
+            <div class="info-group">
+                <div class="label">Address</div>
+                <div class="value">{{ family.address }}</div>
+            </div>
+            <div class="info-group">
+                <div class="label">Members</div>
+                <div class="members-list">
+                    {% for member in family.members.all %}
+                    <div class="member">
+                        <span>{{ member.user.first_name }} {{ member.user.last_name }}</span>
+                        <span class="tag">{% if member == family.head_of_family %}Head{% else %}Member{% endif %}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No families registered yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

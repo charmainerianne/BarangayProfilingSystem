@@ -1,0 +1,80 @@
+{% extends 'official/official_base.html' %}
+{% block title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="page-subtitle">Monitor barangay activities and statistics</p>
+
+    <!-- Stat Cards -->
+    <div class="stat-card-grid mb-4">
+        <div class="stat-card">
+            <div class="icon-box blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number">{{ total_residents }}</div>
+                <div class="stat-label">Total Residents</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="icon-box yellow">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number">{{ pending_requests }}</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="icon-box purple">
+                <i class="bi bi-person-video2"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number">{{ families }}</div>
+                <div class="stat-label">Families Registered</div>
+            </div>
+        </div>
+        <div class_card">
+            <div class="icon-box gray">
+                <i class="bi bi-check2-all"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number">{{ processed_today }}</div>
+                <div class="stat-label">Processed Today</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & System Info -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="quick-actions-card">
+                <h5>Quick Actions</h5>
+                <ul>
+                    <li><a href="{% url 'manage_residents' %}">Add new resident information</a></li>
+                    <li><a href="{% url 'form_requests' %}">Record form requests from residents</a></li>
+                    <li><a href="{% url 'family_relationships' %}">Update family relationships</a></li>
+                    <li><a href="{% url 'verification_queue' %}">Process pending requests</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="system-info-card">
+                <h5>System Information</h5>
+                <div class="info-row">
+                    <span class="label">Last Updated</span>
+                    <span class="value">{% now "m/d/Y" %}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">System Status</span>
+                    <span class="value"><span class="badge bg-success">Operational</span></span>
+                </div>
+                <hr class="my-3">
+                <p class="text-muted small">
+                    <strong>Note:</strong> This is a prototype system. All data is stored
+                    locally and will reset on refresh.
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

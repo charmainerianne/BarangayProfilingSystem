@@ -1,0 +1,72 @@
+{% extends 'official/admin_base.html' %}
+{% block title %}Audit Access Logs{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Audit Access Logs</h1>
+    <p class="page-subtitle">Review system activity and access history</p>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <div class="search-bar">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" class="form-control" placeholder="Search by username, action, or details...">
+            </div>
+            <a href="#" class="btn btn-outline-secondary"><i class="bi bi-download me-2"></i> Export Logs</a>
+        </div>
+        
+        <div class="table-filters">
+            <!-- Filter by action -->
+            <select class="form-select filter-dropdown">
+                <option selected>All Actions</option>
+                <option>Login</option>
+                <option>Update User</option>
+                <option>Record Request</option>
+            </select>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Username</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp|date:"m/d/Y P" }}</td>
+                    <td><strong>{{ log.user.username }}</strong></td>
+                    <td>
+                        {% if log.action == 'LOGIN' %}
+                            <span class="badge-status badge-login">Login</span>
+                        {% elif log.action == 'RECORD_REQUEST' %}
+                            <span class="badge-status badge-record">Record Request</span>
+                        {% elif log.action == 'CREATE_RESIDENT' %}
+                            <span class="badge-status badge-create">Create Resident</span>
+                        {% elif log.action == 'UPDATE_USER' %}
+                            <span class="badge-status badge-update">Update User</span>
+                        {% else %}
+                            <span class="badge-status">{{ log.action }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.details }}</td>
+                    <td>{{ log.ip_address }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">No audit logs found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="p-4 border-top">
+            <p class="text-muted small mb-0">
+                <strong>Total Logs: {{ logs.count }}</strong> entries. Logs are stored for auditing and security purposes.
+            </p>
+        </div>
+    </div>
+{% endblock %}

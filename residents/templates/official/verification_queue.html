@@ -1,0 +1,116 @@
+{% extends 'official/admin_base.html' %}
+{% block title %}Verification Queue{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Verification Queue</h1>
+    <p class="page-subtitle">Approve or reject new resident registrations.</p>
+
+    <!-- Success/Error Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <h5 class="mb-0 fw-bold">Pending Registrations</h5>
+        </div>
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date Submitted</th>
+                    <th>Purok</th>
+                    <th>Age</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resident in pending_residents %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if resident.profile_picture %}
+                                <img src="{{ resident.profile_picture.url }}" class="rounded-circle me-3" width="40" height="40" style="object-fit:cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-light me-3 d-flex align-items-center justify-content-center" style="width:40px; height:40px;"><i class="bi bi-person"></i></div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-bold">{{ resident.user.first_name }} {{ resident.user.last_name }}</div>
+                                <div class="small text-muted">{{ resident.user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ resident.user.date_joined|date:"m/d/Y" }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ resident.purok }}</span></td>
+                    <td>{{ resident.age }}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#verifyModal{{ resident.id }}">
+                            <i class="bi bi-shield-check me-1"></i> Review
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Verification Modal -->
+                <div class="modal fade" id="verifyModal{{ resident.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Verify: {{ resident.user.first_name }} {{ resident.user.last_name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row g-4">
+                                    <div class="col-md-6 text-center">
+                                        <h6 class="text-muted mb-2">Uploaded Valid ID</h6>
+                                        {% if resident.valid_id %}
+                                            <a href="{{ resident.valid_id.url }}" target="_blank">
+                                                <img src="{{ resident.valid_id.url }}" class="img-fluid rounded border" alt="Valid ID">
+                                            </a>
+                                        {% else %}
+                                            <div class="alert alert-warning">No ID Uploaded</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6 text-center">
+                                        <h6 class="text-muted mb-2">Face Scan (Webcam)</h6>
+                                        {% if resident.profile_picture %}
+                                            <a href="{{ resident.profile_picture.url }}" target="_blank">
+                                                <img src="{{ resident.profile_picture.url }}" class="img-fluid rounded border" alt="Face Scan">
+                                            </a>
+                                        {% else %}
+                                            <div class="alert alert-warning">No Face Scan</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row mt-3">
+                                    <div class="col-md-6"><small class="text-muted">Address</small><p class="fw-bold">{{ resident.address }}</p></div>
+                                    <div class="col-md-6"><small class="text-muted">Contact</small><p class="fw-bold">{{ resident.contact_number }}</p></div>
+                                    <div class="col-md-6"><small class="text-muted">Gender</small><p class="fw-bold">{{ resident.gender }}</p></div>
+                                    <div class="col-md-6"><small class="text-muted">Purok</small><p class="fw-bold">{{ resident.purok }}</p></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer bg-light">
+                                <a href="{% url 'reject_resident' resident.id %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to reject and delete this user?')">
+                                    <i class="bi bi-trash-fill me-1"></i> Reject & Delete
+                                </a>
+                                <a href="{% url 'approve_resident' resident.id %}" class="btn btn-success">
+                                    <i class="bi bi-check-lg me-1"></i> Approve & Activate
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">No pending registrations.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,411 @@
+/* Core Styling - Matching Reference Images */
+:root {
+    --primary-blue: #3b82f6; /* Main accent blue */
+    --light-blue: #e0f2fe; /* For light backgrounds/hover states */
+    --text-dark: #374151; /* Darker text */
+    --text-medium: #6b7280; /* Medium gray text */
+    --text-light: #9ca3af; /* Lighter text/placeholders */
+    --bg-light-gray: #f9fafb; /* Lightest input/card background */
+    --border-gray: #e5e7eb; /* Subtle border color */
+    --card-bg: #ffffff;
+    --page-bg: #f5f7fb; /* Page background color */
+    --danger-red: #ef4444; /* Error color */
+    --success-green: #22c55e; /* Success color */
+}
+
+body {
+    background-color: var(--page-bg);
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-medium);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 20px; /* Padding for small screens */
+}
+
+/* Remove scrollbar if content fits */
+@media (min-height: 900px) { /* Adjust height as needed for your design */
+    body {
+        overflow: hidden; 
+    }
+}
+
+.container {
+    max-width: 900px;
+    width: 100%; /* Ensure it takes full width on smaller screens */
+}
+
+/* Main Form Card */
+.form-card {
+    background: var(--card-bg);
+    border-radius: 24px; /* More rounded corners for card */
+    padding: 50px 60px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f0f3f6;
+}
+
+/* Headings */
+h2 {
+    color: var(--text-dark);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+/* Text & Labels */
+.text-muted {
+    color: var(--text-light) !important;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+    display: block; /* Ensure label takes full width */
+}
+
+.text-danger {
+    color: var(--danger-red) !important;
+}
+
+/* Input Fields */
+.form-control, .form-select {
+    background-color: var(--bg-light-gray);
+    border: 1px solid var(--border-gray);
+    border-radius: 10px; /* Consistent rounded edges */
+    padding: 12px 16px;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    box-shadow: none;
+    line-height: 1.5; /* Ensure consistent line height */
+}
+
+/* Focus State (Blue Border) */
+.form-control:focus, .form-select:focus {
+    background-color: var(--card-bg);
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    outline: none;
+}
+
+/* Placeholder Text */
+::placeholder {
+    color: var(--text-light);
+    opacity: 1;
+}
+
+/* Input Group (e.g., +63 for contact number) */
+.input-group-text {
+    background-color: var(--bg-light-gray);
+    border: 1px solid var(--border-gray);
+    border-right: none;
+    color: var(--text-medium);
+    font-weight: 600;
+    border-radius: 10px 0 0 10px; /* Match input border radius */
+    padding: 12px 16px;
+}
+
+.input-group .form-control {
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+}
+
+/* Date Picker Icon (HTML5 default date input) */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(40%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(50%) contrast(80%); /* Gray icon */
+    opacity: 0.7;
+    cursor: pointer;
+    margin-left: 5px; /* Give a little space */
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-blue);
+    border: none;
+    padding: 12px 35px;
+    font-weight: 600;
+    border-radius: 10px; /* Rounded buttons */
+    letter-spacing: 0.2px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary:hover {
+    background-color: #2b6cb0; /* Slightly darker blue */
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+    transform: translateY(-1px);
+}
+
+.btn-light {
+    background: transparent;
+    border: none;
+    color: var(--text-medium);
+    font-weight: 600;
+    padding: 12px 35px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-light:hover {
+    background-color: #f0f2f5;
+    color: var(--text-dark);
+}
+
+/* Progress Bar */
+.wizard-progress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 50px;
+    position: relative;
+    padding-bottom: 0px; /* Space for the progress bar below */
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--border-gray);
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+
+.step-circle.active {
+    background: var(--primary-blue);
+    color: white;
+    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.2);
+}
+
+.progress-line {
+    height: 4px;
+    background: var(--border-gray);
+    flex-grow: 1;
+    margin: 0 10px;
+    border-radius: 2px;
+    max-width: 100px;
+    position: relative;
+    overflow: hidden; /* For the fill effect */
+}
+
+.progress-line.active {
+    background: var(--primary-blue); /* Solid blue when active */
+}
+
+/* Animations for Step Sections */
+.step-section {
+    display: none;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.step-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Error State */
+.input-error {
+    border-color: var(--danger-red) !important;
+    background-color: #fef2f2 !important; /* Light red background */
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* --- Specific Elements Styling --- */
+
+/* Radio Buttons (Do you have a business?) */
+.form-check-input:checked {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+}
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+}
+.form-check-label {
+    font-weight: normal; /* Override bold label */
+    color: var(--text-dark);
+}
+
+/* Custom File Upload (Drag & Drop Zone) */
+.dropzone {
+    border: 2px dashed var(--border-gray);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    background-color: var(--bg-light-gray);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.dropzone:hover {
+    background-color: #eef2f6;
+    border-color: var(--primary-blue);
+}
+.dropzone .upload-icon {
+    font-size: 3rem;
+    color: var(--text-light);
+    margin-bottom: 15px;
+}
+.dropzone .file-input-label {
+    font-weight: 600;
+    color: var(--primary-blue);
+    display: block;
+    margin-top: 10px;
+}
+.dropzone input[type="file"] {
+    /* Existing file input will be used directly as .form-control */
+}
+.dropzone small {
+    display: block;
+    margin-top: 10px;
+    color: var(--text-light);
+    font-size: 0.8rem;
+}
+
+/* Camera Placeholder Box */
+.camera-box { /* Renamed from camera-placeholder to camera-box for consistency */
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 30px;
+    background-color: var(--bg-light-gray);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.camera-box .camera-icon {
+    font-size: 4rem;
+    color: var(--text-light);
+    margin-bottom: 15px;
+}
+.camera-box p {
+    color: var(--text-medium);
+    margin-bottom: 5px;
+}
+.camera-box .capture-btn {
+    background-color: var(--primary-blue);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-top: 15px;
+    cursor: pointer;
+}
+.camera-box .capture-btn:hover {
+    background-color: #2b6cb0;
+}
+.camera-box .or-text {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 5px;
+}
+
+/* Webcam Container */
+#my_camera {
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 100%; /* Ensure it fits */
+    height: auto;
+    display: block; /* To prevent extra space */
+}
+#my_camera video {
+    border-radius: 10px; /* Apply to video element too */
+}
+
+
+/* "I'm not a robot" checkbox */
+.form-check { /* General form-check styling for all checkboxes/radios */
+    display: flex;
+    align-items: center;
+    min-height: 1.5rem; /* Ensure consistent height */
+    padding-left: 0; /* Remove default Bootstrap padding */
+}
+.form-check .form-check-input {
+    margin-left: 0; /* Remove default Bootstrap margin */
+    margin-right: 10px; /* Add custom spacing */
+    flex-shrink: 0; /* Prevent input from shrinking */
+}
+.form-check .form-check-label {
+    margin-bottom: 0; /* Align label */
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+
+/* Confirmation Page (Step 4) */
+.confirmation-content {
+    text-align: center;
+    padding: 40px;
+}
+.confirmation-icon {
+    font-size: 4rem;
+    color: var(--success-green);
+    margin-bottom: 25px;
+}
+.confirmation-content h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 15px;
+}
+.confirmation-content p.subtitle {
+    font-size: 1rem;
+    color: var(--text-medium);
+    margin-bottom: 30px;
+}
+
+.message-box {
+    background-color: #eff6ff; /* Light blue background */
+    border: 1px solid #dbeafe; /* Slightly darker blue border */
+    border-radius: 8px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    text-align: left;
+    color: var(--primary-blue);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+.message-box.success {
+    background-color: #dcfce7; /* Light green background */
+    border-color: #bbf7d0; /* Slightly darker green border */
+    color: var(--success-green);
+}
+.message-box i {
+    font-size: 1.5rem;
+    margin-right: 15px;
+    opacity: 0.8;
+}
+
+.admin-note {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-top: 40px;
+    margin-bottom: 30px;
+}
+
+.btn-back-to-login {
+    padding: 12px 50px;
+    font-size: 1rem;
+}

@@ -1,0 +1,81 @@
+{% extends 'official/admin_base.html' %}
+{% block title %}Send Notifications{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Send Notifications</h1>
+    <p class="page-subtitle">Send simulated SMS notifications to residents</p>
+
+    <!-- Success Message -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <h5>Sent Notifications Log</h5>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sendSmsModal">
+                <i class="bi bi-send-fill me-2"></i> Send New SMS
+            </button>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Message</th>
+                    <th>Recipients</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Sent By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for notif in sent_notifications %}
+                <tr>
+                    <td>{{ notif.timestamp|date:"m/d/Y" }}<br><small class="text-muted">{{ notif.timestamp|date:"P" }}</small></td>
+                    <td>{{ notif.message|truncatechars:70 }}</td>
+                    <td>{{ notif.recipients_count }}</td>
+                    <td><span class="badge-status badge-staff">{{ notif.type }}</span></td>
+                    <td><span class="badge-status badge-active">{{ notif.status }}</span></td>
+                    <td>{{ notif.sent_by.username }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">No notifications sent yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Send SMS Modal -->
+    <div class="modal fade" id="sendSmsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title">Send New Notification</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">This will send a simulated SMS to all <strong>{{ total_residents }}</strong> verified residents.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            {{ form.message }}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-send-fill me-2"></i> Send Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
