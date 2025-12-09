@@ -2,105 +2,128 @@
 {% block title %}Form Requests{% endblock %}
 
 {% block content %}
-    <h1 class="page-title">Form Requests</h1>
-    <p class="page-subtitle">Record and track barangay document requests</p>
+<h1 class="page-title">Form Requests</h1>
+<p class="page-subtitle">Record and track barangay document requests</p>
 
-    <div class="table-wrapper">
-        <div class="table-header">
-            <div class="search-bar">
-                <i class="bi bi-search search-icon"></i>
-                <input type="text" class="form-control" placeholder="Search by resident name or request type...">
-            </div>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#recordRequestModal">
-                <i class="bi bi-plus-lg me-2"></i> Record Request
-            </button>
+<div class="table-wrapper">
+    <div class="table-header d-flex justify-content-between align-items-center">
+        <div class="search-bar flex-grow-1 me-2">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="requestSearchInput" class="form-control" placeholder="Search by resident name or request type...">
         </div>
-        
-        <div class="table-filters">
-            <select class="form-select filter-dropdown">
-                <option selected>All Status</option>
-                <option>Pending</option>
-                <option>Approved</option>
-                <option>Released</option>
-            </select>
-        </div>
-
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Request ID</th>
-                    <th>Resident Name</th>
-                    <th>Request Type</th>
-                    <th>Purpose</th>
-                    <th>Date Requested</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for req in requests %}
-                <tr>
-                    <td>FR{{ req.id|stringformat:"03d" }}</td>
-                    <td><strong>{{ req.resident.user.first_name }} {{ req.resident.user.last_name }}</strong></td>
-                    <td>{{ req.request_type }}</td>
-                    <td>{{ req.reason }}</td>
-                    <td>{{ req.date_requested|date:"m/d/Y" }}</td>
-                    <td>
-                        {% if req.status == 'PENDING' %}<span class="badge-status badge-pending">Pending</span>
-                        {% elif req.status == 'APPROVED' %}<span class="badge-status badge-approved">Approved</span>
-                        {% elif req.status == 'COMPLETED' %}<span class="badge-status badge-released">Released</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if req.status == 'PENDING' %}
-                            <a href="{% url 'approve_request' req.id %}" class="btn btn-sm btn-success">Approve</a>
-                        {% elif req.status == 'APPROVED' %}
-                            <a href="{% url 'complete_request' req.id %}" class="btn btn-sm btn-primary">Mark as Released</a>
-                        {% elif req.status == 'COMPLETED' %}
-                            <a href="#" class="action-btn" title="Print"><i class="bi bi-printer-fill"></i></a>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="7" class="text-center py-5">No requests found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#recordRequestModal">
+            <i class="bi bi-plus-lg me-2"></i> Record Request
+        </button>
     </div>
 
-    <!-- Record Request Modal -->
-    <div class="modal fade" id="recordRequestModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="modal-header">
-                        <h5 class="modal-title">Record Face-to-Face Request</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="table-filters my-2">
+        <select id="statusFilter" class="form-select filter-dropdown" style="max-width: 200px;">
+            <option value="">All Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="COMPLETED">Released</option>
+        </select>
+    </div>
+
+    <table class="table" id="requestsTable">
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Resident Name</th>
+                <th>Request Type</th>
+                <th>Purpose</th>
+                <th>Date Requested</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>FR{{ req.id|stringformat:"03d" }}</td>
+                <td class="resident-name"><strong>{{ req.resident.user.first_name }} {{ req.resident.user.last_name }}</strong></td>
+                <td class="request-type">{{ req.request_type }}</td>
+                <td>{{ req.reason }}</td>
+                <td>{{ req.date_requested|date:"m/d/Y" }}</td>
+                <td class="request-status">{{ req.status }}</td>
+                <td>
+                    {% if req.status == 'PENDING' %}
+                        <a href="{% url 'approve_request' req.id %}" class="btn btn-sm btn-success">Approve</a>
+                    {% elif req.status == 'APPROVED' %}
+                        <a href="{% url 'complete_request' req.id %}" class="btn btn-sm btn-primary">Mark as Released</a>
+                    {% elif req.status == 'COMPLETED' %}
+                        <a href="#" class="action-btn" title="Print"><i class="bi bi-printer-fill"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center py-5">No requests found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Record Request Modal -->
+<div class="modal fade" id="recordRequestModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Record Face-to-Face Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">Select a resident and the document they are requesting.</p>
+                    <div class="mb-3">
+                        <label class="form-label">Select Resident</label>
+                        {{ form.resident_id }}
                     </div>
-                    <div class="modal-body">
-                        <p class="small text-muted">Select a resident and the document they are requesting.</p>
-                        <div class="mb-3">
-                            <label class="form-label">Select Resident</label>
-                            {{ form.resident_id }}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Request Type</label>
-                            {{ form.request_type }}
-                        </div>
-                         <div class="mb-3">
-                            <label class="form-label">Purpose</label>
-                            {{ form.reason }}
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label">Request Type</label>
+                        {{ form.request_type }}
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save Request</button>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose</label>
+                        {{ form.reason }}
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Request</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
+
+<!-- JavaScript for Search + Filter -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const searchInput = document.getElementById("requestSearchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const tableRows = document.querySelectorAll("#requestsTable tbody tr");
+
+    function filterRequests() {
+        const query = searchInput.value.toLowerCase();
+        const status = statusFilter.value;
+
+        tableRows.forEach(row => {
+            const name = row.querySelector(".resident-name")?.textContent.toLowerCase() || "";
+            const type = row.querySelector(".request-type")?.textContent.toLowerCase() || "";
+            const rowStatus = row.querySelector(".request-status")?.textContent || "";
+
+            const matchesSearch = name.includes(query) || type.includes(query);
+            const matchesStatus = !status || rowStatus === status;
+
+            row.style.display = (matchesSearch && matchesStatus) ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterRequests);
+    statusFilter.addEventListener("change", filterRequests);
+});
+</script>
 {% endblock %}

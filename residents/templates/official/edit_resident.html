@@ -1,0 +1,135 @@
+{% extends "official/official_base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4 fw-bold">Edit Resident</h3>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm p-4">
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <!-- User Fields -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    {{ form.first_name.label_tag }}
+                    {{ form.first_name }}
+                    {{ form.first_name.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.last_name.label_tag }}
+                    {{ form.last_name }}
+                    {{ form.last_name.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+            </div>
+
+            <!-- Personal Info -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    {{ form.middle_name.label_tag }}
+                    {{ form.middle_name }}
+                    {{ form.middle_name.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.suffix.label_tag }}
+                    {{ form.suffix }}
+                    {{ form.suffix.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.birthdate.label_tag }}
+                    {{ form.birthdate }}
+                    {{ form.birthdate.errors }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-2">
+                    {{ form.age.label_tag }}
+                    {{ form.age }}
+                    {{ form.age.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.gender.label_tag }}
+                    {{ form.gender }}
+                    {{ form.gender.errors }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.contact_number.label_tag }}
+                    {{ form.contact_number }}
+                    {{ form.contact_number.errors }}
+                </div>
+            </div>
+
+            <!-- Status & Education -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    {{ form.civil_status.label_tag }}
+                    {{ form.civil_status }}
+                    {{ form.civil_status.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.education_level.label_tag }}
+                    {{ form.education_level }}
+                    {{ form.education_level.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.job_status.label_tag }}
+                    {{ form.job_status }}
+                    {{ form.job_status.errors }}
+                </div>
+            </div>
+
+            <!-- Address & Family -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    {{ form.purok.label_tag }}
+                    {{ form.purok }}
+                    {{ form.purok.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.family_members_count.label_tag }}
+                    {{ form.family_members_count }}
+                    {{ form.family_members_count.errors }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.has_business.label_tag }}
+                    <div class="d-flex gap-3">
+                        {% for radio in form.has_business %}
+                            <div class="form-check">
+                                {{ radio.tag }}
+                                <label class="form-check-label">{{ radio.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {{ form.has_business.errors }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form.address.label_tag }}
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <a href="{% url 'manage_residents' %}" class="btn btn-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary">Update Resident</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 from django import forms
-from .models import User, ResidentProfile, ServiceRequest, Notification
+from .models import User, ResidentProfile, ServiceRequest, Notification,  Family
 
 # --- THIS IS YOUR EXISTING RESIDENT REGISTRATION FORM ---
 class ResidentRegistrationForm(forms.ModelForm):
@@ -170,3 +170,168 @@ class OfficialRecordRequestForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+class FamilyForm(forms.ModelForm):
+    # Members field: only residents without a family or current members when editing
+    members = forms.ModelMultipleChoiceField(
+        queryset=ResidentProfile.objects.none(),
+        widget=forms.SelectMultiple(attrs={"class": "form-select", "size": "8"}),
+        required=True,
+        label="Family Members"
+    )
+
+    # Head of family: must be selected from the members
+    head_of_family = forms.ModelChoiceField(
+        queryset=ResidentProfile.objects.none(),
+        required=False,
+        label="Head of Family"
+    )
+
+    class Meta:
+        model = Family
+        fields = ['head_of_family', 'members', 'address']
+
+    def __init__(self, *args, **kwargs):
+        editing = kwargs.pop("editing", False)
+        super().__init__(*args, **kwargs)
+
+        if editing:
+            # Edit: members = current members + residents without a family
+            current_members = self.instance.members.all()
+            no_family = ResidentProfile.objects.filter(family_members__isnull=True)
+            self.fields['members'].queryset = (current_members | no_family).distinct()
+
+            # Head must be in members
+            self.fields['head_of_family'].queryset = self.fields['members'].queryset
+            self.fields['head_of_family'].initial = self.instance.head_of_family
+
+            # Show Family ID (disabled)
+            self.fields['family_id_number'] = forms.CharField(
+                initial=self.instance.family_id_number,
+                disabled=True,
+                required=False,
+                label="Family ID"
+            )
+        else:
+            # Add: only residents without a family
+            self.fields['members'].queryset = ResidentProfile.objects.filter(family_members__isnull=True)
+            # Head will be chosen from members after POST
+            self.fields['head_of_family'].queryset = ResidentProfile.objects.none()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        head = cleaned_data.get("head_of_family")
+        members = cleaned_data.get("members")
+
+        # Validation: head must be in members
+        if head and members and head not in members:
+            self.add_error(
+                "head_of_family",
+                "Head of family must be selected from the Members list."
+            )
+        return cleaned_data
+
+
+
+class OfficialEditResidentForm(forms.ModelForm):
+    # Fields from the related User model
+    first_name = forms.CharField(max_length=150, required=True)
+    last_name = forms.CharField(max_length=150, required=True)
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = ResidentProfile
+        fields = [
+            "first_name", "last_name", "email",   # User fields
+            "middle_name", "suffix", "birthdate", "age", "gender", 
+            "contact_number", "civil_status", "education_level", 
+            "job_status", "purok", "family_members_count", 
+            "has_business", "address"
+        ]
+        widgets = {
+            "middle_name": forms.TextInput(attrs={"class": "form-control"}),
+            "suffix": forms.TextInput(attrs={"class": "form-control"}),
+            "birthdate": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "age": forms.NumberInput(attrs={"class": "form-control"}),
+            "gender": forms.Select(attrs={"class": "form-select"}),
+            "contact_number": forms.TextInput(attrs={"class": "form-control"}),
+            "civil_status": forms.Select(attrs={"class": "form-select"}),
+            "education_level": forms.Select(attrs={"class": "form-select"}),
+            "job_status": forms.Select(attrs={"class": "form-select"}),
+            "purok": forms.TextInput(attrs={"class": "form-control"}),
+            "family_members_count": forms.NumberInput(attrs={"class": "form-control"}),
+            "has_business": forms.RadioSelect(choices=[(True, "Yes"), (False, "No")]),
+            "address": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        # Expect a 'user_instance' to handle User fields
+        user_instance = kwargs.pop("user_instance", None)
+        super().__init__(*args, **kwargs)
+
+        if user_instance:
+            self.fields["first_name"].initial = user_instance.first_name
+            self.fields["last_name"].initial = user_instance.last_name
+            self.fields["email"].initial = user_instance.email
+
+    def save(self, commit=True):
+        # Save the ResidentProfile instance
+        resident = super().save(commit=False)
+
+        # Save the related User fields
+        user = resident.user
+        user.first_name = self.cleaned_data["first_name"]
+        user.last_name = self.cleaned_data["last_name"]
+        user.email = self.cleaned_data["email"]
+
+        if commit:
+            user.save()
+            resident.save()
+        return resident
+
+
+class FamilyEditForm(forms.ModelForm):
+    members = forms.ModelMultipleChoiceField(
+        queryset=ResidentProfile.objects.none(),
+        widget=forms.SelectMultiple(attrs={"class": "form-select", "size": "8"}),
+        required=True,
+        label="Family Members"
+    )
+
+    head_of_family = forms.ModelChoiceField(
+        queryset=ResidentProfile.objects.none(),
+        required=False,
+        label="Head of Family"
+    )
+
+    class Meta:
+        model = Family
+        fields = ['head_of_family', 'members', 'address']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance:
+            # Current members
+            current_members = self.instance.members.all()
+
+            # Residents without a family
+            available_residents = ResidentProfile.objects.filter(family_members__isnull=True)
+
+            # Members list = current members + available residents
+            all_possible_members = (current_members | available_residents).distinct()
+
+            self.fields['members'].queryset = all_possible_members
+            self.fields['members'].initial = current_members
+
+            # Head of family: ONLY current members
+            self.fields['head_of_family'].queryset = current_members
+            self.fields['head_of_family'].initial = self.instance.head_of_family
+
+            # Display Family ID
+            self.fields['family_id_number'] = forms.CharField(
+                initial=self.instance.family_id_number,
+                disabled=True,
+                required=False,
+                label="Family ID"
+            )

@@ -21,9 +21,12 @@ from .forms import (
     ServiceRequestForm, 
     NotificationForm, 
     OfficialAddResidentForm,
-    OfficialRecordRequestForm
+    OfficialRecordRequestForm,
+    FamilyForm,
+    OfficialEditResidentForm,
+    FamilyEditForm
 )
-from .models import ResidentProfile, ServiceRequest, Family, AuditLog, Notification, User
+from .models import ResidentProfile, ServiceRequest, Family, AuditLog, Notification, User, Family
 
 # ==========================================
 # AUTHENTICATION (Login/Logout)
@@ -245,29 +248,83 @@ def official_dashboard(request):
 
 @user_passes_test(is_official)
 def manage_residents(request):
-    if request.method == 'POST':
+    search_query = request.GET.get("search", "")
+    purok_filter = request.GET.get("purok", "")
+
+
+    residents = ResidentProfile.objects.filter(is_verified=True)
+
+
+    if search_query:
+        residents = residents.filter(
+        Q(user__first_name__icontains=search_query) |
+        Q(user__last_name__icontains=search_query) |
+        Q(address__icontains=search_query)
+        )
+
+
+    if purok_filter:
+        residents = residents.filter(purok=purok_filter)
+
+
+    if request.method == "POST":
         form = OfficialAddResidentForm(request.POST)
         if form.is_valid():
             resident = form.save()
             AuditLog.objects.create(
-                user=request.user, 
-                action='CREATE_RESIDENT', 
-                details=f"Added new resident: {resident.user.username}",
-                ip_address=request.META.get('REMOTE_ADDR')
+            user=request.user,
+            action="CREATE_RESIDENT",
+            details=f"Added resident: {resident.user.username}",
+            ip_address=request.META.get("REMOTE_ADDR"),
             )
-            messages.success(request, f"Resident {resident.user.first_name} added successfully.")
-            return redirect('manage_residents')
+            messages.success(request, "Resident added successfully!")
+            return redirect("manage_residents")
         else:
-            messages.error(request, "Error adding resident. Please check the form.")
-    
-    form = OfficialAddResidentForm()
-    residents = ResidentProfile.objects.filter(is_verified=True).order_by('user__last_name')
-    context = {
-        'residents': residents,
-        'form': form,
-        'active_page': 'manage_residents'
-    }
-    return render(request, 'official/manage_residents.html', context)
+            messages.error(request, "Please correct the form errors.")
+    else:
+        form = OfficialAddResidentForm()
+
+
+    return render(
+    request,
+    "official/manage_residents.html",
+    {
+    "active_page": "manage_residents",
+    "form": form,
+    "residents": residents.order_by("user__last_name"),
+    "search_query": search_query,
+    "purok_filter": purok_filter,
+    },
+    )
+
+@user_passes_test(is_official)
+def view_resident(request, id):
+    resident = get_object_or_404(ResidentProfile, id=id)
+    return render(request, "official/view_resident.html", {"resident": resident})
+
+
+@user_passes_test(is_official)
+def edit_resident(request, id):
+    resident = get_object_or_404(ResidentProfile, id=id)
+    user_instance = resident.user
+
+    if request.method == "POST":
+        form = OfficialEditResidentForm(request.POST, instance=resident, user_instance=user_instance)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Resident updated successfully!")
+            return redirect("manage_residents")
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = OfficialEditResidentForm(instance=resident, user_instance=user_instance)
+
+    return render(request, "official/edit_resident.html", {"form": form, "resident": resident})
+
+
+
+
+
 
 @user_passes_test(is_official)
 def form_requests(request):
@@ -472,3 +529,79 @@ def complete_request(request, request_id):
     AuditLog.objects.create(user=request.user, action='UPDATE_REQUEST', details=f"Completed {req.request_type} for {req.resident.user.username}", ip_address=request.META.get('REMOTE_ADDR'))
     messages.success(request, f"Request FR{req.id:03d} marked as completed.")
     return redirect('form_requests')
+
+@login_required
+def official_family_list(request):
+    families = Family.objects.all()
+    return render(request, 'official/family_relationships.html', {'families': families})
+
+
+@login_required
+def official_add_family(request):
+    # 🟢 Get all residents who are not yet in any family
+    available_residents = ResidentProfile.objects.filter(family_members__isnull=True)
+
+    if request.method == "POST":
+        form = FamilyForm(request.POST, editing=False)
+
+        # Dynamically rebuild head_of_family choices based on selected members
+        selected_members = request.POST.getlist("members")
+        form.fields['head_of_family'].queryset = ResidentProfile.objects.filter(id__in=selected_members)
+
+        if form.is_valid():
+            family = form.save(commit=False)
+            # Auto-generate family ID
+            family.family_id_number = f"FAM-{Family.objects.count() + 1:05d}"
+            family.save()
+            form.save_m2m()
+            messages.success(request, "Family added successfully!")
+            return redirect("official_family_relationships")
+    else:
+        form = FamilyForm(editing=False)
+
+    return render(
+        request,
+        "official/official_family_form.html",
+        {
+            "form": form,
+            "title": "Add Family",
+            "available_residents": available_residents,  # ✅ pass to template
+        }
+    )
+
+
+
+
+@login_required
+def official_edit_family(request, family_id):
+    family = get_object_or_404(Family, id=family_id)
+
+    if request.method == "POST":
+        form = FamilyEditForm(request.POST, instance=family)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Family updated successfully!")
+            return redirect("official_family_relationships")
+    else:
+        form = FamilyEditForm(instance=family)
+
+    return render(request, "official/official_family_edit.html", {
+        "form": form,
+        "family": family,
+        "title": "Edit Family"
+    })
+
+
+@login_required
+def official_delete_family(request, family_id):
+    family = get_object_or_404(Family, id=family_id)
+
+    if request.method == "POST":
+        family.delete()
+        messages.success(request, "Family deleted successfully.")
+        return redirect('family_relationships')  # or wherever your family list is
+
+    # If somehow accessed via GET:
+    messages.error(request, "Invalid request.")
+    return redirect('official_edit_family', family_id=family_id)
+

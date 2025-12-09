@@ -1,0 +1,66 @@
+{% extends 'official/official_base.html' %}
+{% block title %}Edit Family{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-3">Edit Family</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Family ID -->
+        {% if form.family_id_number %}
+        <div class="mb-3">
+            <label class="form-label">Family ID</label>
+            {{ form.family_id_number }}
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+            <label class="form-label">Head of Family</label>
+            {{ form.head_of_family }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Members</label>
+            {{ form.members }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Address</label>
+            {{ form.address }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'official_family_relationships' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+
+    <!-- Delete Family button -->
+    <div class="mt-4">
+        <form action="{% url 'official_delete_family' family.id %}" method="POST"
+              onsubmit="return confirm('⚠ WARNING: Are you sure you want to DELETE this family? This action cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Delete Family
+            </button>
+        </form>
+    </div>
+
+</div>
+
+
+<script>
+    $(document).ready(function() {
+        $('select[name="members"]').bootstrapDualListbox({
+            nonSelectedListLabel: 'Available Residents',
+            selectedListLabel: 'Family Members',
+            preserveSelectionOnMove: 'moved',
+            moveOnSelect: false,
+            filterPlaceHolder: 'Filter...',
+            infoText: 'Showing all {0}',
+        });
+    });
+</script>
+
+{% endblock %}

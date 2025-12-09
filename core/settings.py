@@ -79,9 +79,9 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'barangayprofiling_db',
         'USER': 'postgres',      # Change this if your username is different
-        'PASSWORD': '1111', # <--- IMPORTANT: Type your actual Postgres password here
+        'PASSWORD': '123', # <--- IMPORTANT: Type your actual Postgres password here
         'HOST': 'localhost',
-        'PORT': '5433',          # Your custom port
+        'PORT': '5432',          # Your custom port
     }
 }
 

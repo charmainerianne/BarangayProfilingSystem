@@ -1,5 +1,11 @@
 from django.urls import path
 from . import views
+from residents.views import (
+    official_family_list,
+    official_add_family,
+    official_edit_family
+)
+
 
 urlpatterns = [
     # --- Resident-Facing Pages ---
@@ -32,6 +38,12 @@ urlpatterns = [
     path('official/verification/', views.verification_queue, name='verification_queue'),
     path('official/approve/<int:resident_id>/', views.approve_resident, name='approve_resident'),
     path('official/reject/<int:resident_id>/', views.reject_resident, name='reject_resident'),
+    path('residents/<int:id>/', views.view_resident, name='view_resident'),
+    path('residents/<int:id>/edit/', views.edit_resident, name='edit_resident'),
+    path('families/delete/<int:family_id>/', views.official_delete_family, name='official_delete_family'),
+    path('families/', official_family_list, name='official_family_relationships'),
+    path('families/add/', official_add_family, name='official_add_family'),
+    path('families/edit/<int:family_id>/', official_edit_family, name='official_edit_family'),
     
     # --- THESE ARE THE MISSING LINES ---
     path('official/requests/approve/<int:request_id>/', views.approve_request, name='approve_request'),

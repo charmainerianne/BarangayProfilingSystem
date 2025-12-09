@@ -1,0 +1,98 @@
+{% extends "official/official_base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4 fw-bold">Resident Details</h3>
+
+    <div class="card shadow-sm p-4">
+
+        <!-- Name and Email -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>First Name:</strong> {{ resident.user.first_name }}
+            </div>
+            <div class="col-md-4">
+                <strong>Last Name:</strong> {{ resident.user.last_name }}
+            </div>
+            <div class="col-md-4">
+                <strong>Email:</strong> {{ resident.user.email }}
+            </div>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>Middle Name:</strong> {{ resident.middle_name|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Suffix:</strong> {{ resident.suffix|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Birthdate:</strong> {{ resident.birthdate|date:"M d, Y"|default:"-" }}
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-2">
+                <strong>Age:</strong> {{ resident.age|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Gender:</strong> {{ resident.gender|default:"-" }}
+            </div>
+            <div class="col-md-6">
+                <strong>Contact Number:</strong> {{ resident.contact_number|default:"-" }}
+            </div>
+        </div>
+
+        <!-- Status & Education -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>Civil Status:</strong> {{ resident.civil_status|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Education Level:</strong> {{ resident.education_level|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Job Status:</strong> {{ resident.job_status|default:"-" }}
+            </div>
+        </div>
+
+        <!-- Address & Family -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>Purok/Zone:</strong> {{ resident.purok|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Family Members:</strong> {{ resident.family_members_count|default:"-" }}
+            </div>
+            <div class="col-md-4">
+                <strong>Has Business:</strong> {% if resident.has_business %}Yes{% else %}No{% endif %}
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <strong>Address:</strong> {{ resident.address|default:"-" }}
+        </div>
+
+        <!-- Optional: Profile Picture -->
+        {% if resident.profile_picture %}
+        <div class="mb-3">
+            <strong>Profile Picture:</strong><br>
+            <img src="{{ resident.profile_picture.url }}" class="img-thumbnail" alt="Profile Picture" style="max-width:200px;">
+        </div>
+        {% endif %}
+
+        <!-- Optional: Valid ID -->
+        {% if resident.valid_id %}
+        <div class="mb-3">
+            <strong>Valid ID:</strong><br>
+            <a href="{{ resident.valid_id.url }}" target="_blank">View ID</a>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-end mt-4">
+            <a href="{% url 'manage_residents' %}" class="btn btn-secondary">Back to Residents</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
