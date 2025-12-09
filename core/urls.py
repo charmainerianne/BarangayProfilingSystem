@@ -19,5 +19,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('residents.urls')),  # Include URLs from residents app
+    path('', include('residents.urls')),
 ]

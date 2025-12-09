@@ -8,15 +8,15 @@
     --text-light: #9ca3af;
     --border-color: #e5e7eb;
     --page-bg: #f9fafb;
-    --sidebar-bg: #ffffff; /* --- White Sidebar --- */
-    --header-bg: #ffffff; /* --- White Header --- */
+    --sidebar-bg: #ffffff;
+    --header-bg: #ffffff;
     --green-bg: #dcfce7;
     --green-text: #166534;
     --yellow-bg: #fef9c3;
     --yellow-text: #854d0e;
     --red-bg: #fee2e2;
     --red-text: #991b1b;
-    --danger-red: #ef4444; /* Added for logout button */
+    --danger-red: #ef4444;
     --blue-bg: #dbeafe;
     --blue-text: #1e40af;
     --purple-bg: #f3e8ff;
@@ -51,7 +51,7 @@ body {
 .header-user {
     display: flex;
     align-items: center;
-    color: var(--text-dark); /* Updated text color for white header */
+    color: var(--text-dark);
 }
 .header-user .badge {
     margin-left: 10px;
@@ -59,7 +59,6 @@ body {
 .btn-logout {
     font-size: 0.9rem;
     font-weight: 500;
-    /* --- NEW RULES START HERE --- */
     color: var(--danger-red) !important;
     border-color: var(--danger-red) !important;
     background-color: white !important;
@@ -69,13 +68,12 @@ body {
     color: white !important;
     background-color: var(--danger-red) !important;
     border-color: var(--danger-red) !important;
-    /* --- NEW RULES END HERE --- */
 }
 
 /* --- Sidebar --- */
 .sidebar {
     width: 260px;
-    background: var(--sidebar-bg); /* --- White Sidebar --- */
+    background: var(--sidebar-bg);
     border-right: 1px solid var(--border-color);
     padding: 20px;
     display: flex;

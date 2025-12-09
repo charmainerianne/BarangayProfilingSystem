@@ -61,7 +61,7 @@ body {
 .sidebar {
     height: 100vh;
     position: fixed;
-    top: 70px; /* Positioned below the header */
+    top: 70px;
     left: 0;
     width: 260px;
     background: var(--card-bg);
@@ -83,7 +83,7 @@ body {
     color: var(--text-medium);
     font-weight: 500;
     transition: all 0.2s ease;
-    cursor: pointer; /* Make it look clickable */
+    cursor: pointer;
 }
 .sidebar-nav .nav-link i {
     font-size: 1.1rem;
@@ -103,7 +103,7 @@ body {
 .main-content {
     margin-left: 260px;
     padding: 30px;
-    padding-top: 100px; /* Account for fixed header */
+    padding-top: 100px;
 }
 
 .page-title {
@@ -162,7 +162,7 @@ body {
     font-size: 0.9rem;
 }
 .request-card .request-status {
-    margin-left: auto; /* Pushes status to the right */
+    margin-left: auto;
 }
 
 /* Status Badges */
@@ -180,11 +180,11 @@ body {
 
 /* --- Tabbed Content --- */
 .tab-pane {
-    display: none; /* Hide all tabs by default */
+    display: none;
     animation: fadeIn 0.3s ease-out;
 }
 .tab-pane.active {
-    display: block; /* Show only the active one */
+    display: block;
 }
 
 @keyframes fadeIn {
