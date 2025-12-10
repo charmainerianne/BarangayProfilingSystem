@@ -7,6 +7,8 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
+from .forms import (ResidentRegistrationForm, ServiceRequestForm, NotificationForm, OfficialAddResidentForm,OfficialRecordRequestForm,FamilyForm)
+from .models import ResidentProfile, ServiceRequest, Family, AuditLog, Notification, User
 import datetime
 import csv
 import base64
@@ -14,16 +16,6 @@ import json
 import numpy as np
 from io import BytesIO
 import face_recognition
-
-# Consolidating all imports
-from .forms import (
-    ResidentRegistrationForm, 
-    ServiceRequestForm, 
-    NotificationForm, 
-    OfficialAddResidentForm,
-    OfficialRecordRequestForm
-)
-from .models import ResidentProfile, ServiceRequest, Family, AuditLog, Notification, User
 
 # ==========================================
 # AUTHENTICATION (Login/Logout)
@@ -63,7 +55,6 @@ def logout_view(request):
 # RESIDENT PAGES (index, register, dashboard)
 # ==========================================
 def index(request):
-    # Pass the request form to the homepage modal
     form = ServiceRequestForm()
     context = {
         'request_form': form
@@ -76,13 +67,12 @@ def dashboard(request):
         profile = request.user.resident_profile
         my_requests = ServiceRequest.objects.filter(resident=profile).order_by('-date_requested')
         
-        # Pass the request form to the dashboard modal
         form = ServiceRequestForm() 
         
         context = {
             'profile': profile, 
             'requests': my_requests,
-            'request_form': form, # Add this for the modal
+            'request_form': form,
             'total_requests': my_requests.count(),
             'pending_count': my_requests.filter(status='PENDING').count(),
             'completed_count': my_requests.filter(status='COMPLETED').count()
@@ -99,7 +89,7 @@ def register_resident(request):
         webcam_data = request.POST.get('webcam_image')
 
         if form.is_valid():
-            profile = form.save(commit=True) # form.save() will create the user and profile
+            profile = form.save(commit=True)
             
             if webcam_data:
                 try:
@@ -107,7 +97,7 @@ def register_resident(request):
                     ext = format.split('/')[-1] 
                     data = ContentFile(base64.b64decode(imgstr), name='face_snap.' + ext)
                     profile.profile_picture = data
-                    profile.save() # Save again to add the picture
+                    profile.save()
                 except Exception as e:
                     print(f"Webcam Error: {e}")
             
@@ -127,7 +117,6 @@ def register_resident(request):
             return redirect('registration_complete')
 
         else:
-            # Re-render with errors
             return render(request, 'residents/register.html', {'form': form})
     else:
         form = ResidentRegistrationForm()
@@ -135,8 +124,6 @@ def register_resident(request):
 
 # --- THIS IS THE CORRECTED FUNCTION FOR STEP 4 ---
 def registration_complete(request):
-    # The path should be relative to the 'templates' folder
-    # REMOVED 'residents/templates/residents/'
     return render(request, 'residents/registration_complete.html')
 # ------------------------------------------------
 
@@ -156,7 +143,6 @@ def verify_face(request):
                 
                 if len(unknown_encodings) > 0:
                     unknown_encoding = unknown_encodings[0]
-                    # Only check verified residents
                     residents = ResidentProfile.objects.exclude(face_encoding__isnull=True).filter(is_verified=True)
                     
                     for resident in residents:
@@ -178,16 +164,12 @@ def verify_face(request):
 
 def submit_request(request):
     if request.method == 'POST':
-        # Use the updated form
         form = ServiceRequestForm(request.POST, request.FILES)
         
-        # Check if user is logged in
         if request.user.is_authenticated and hasattr(request.user, 'resident_profile'):
-            # User is logged in, resident_id is their own profile
             resident_id = request.user.resident_profile.id
         else:
-            # User is a GUEST. Get the ID from the form.
-            resident_id = request.POST.get('resident_id_input') # Use the name from index.html
+            resident_id = request.POST.get('resident_id_input')
             
             if not resident_id:
                 messages.error(request, "Resident ID is required for guests.")
@@ -195,11 +177,10 @@ def submit_request(request):
 
         if form.is_valid():
             try:
-                # Find the resident profile based on the ID
                 resident = ResidentProfile.objects.get(id=resident_id)
                 service_request = form.save(commit=False)
                 service_request.resident = resident
-                service_request.save() # This now saves the file upload too
+                service_request.save()
                 
                 messages.success(request, "Request Submitted Successfully!")
                 
@@ -211,7 +192,6 @@ def submit_request(request):
                 messages.error(request, "Invalid Resident ID.")
                 return redirect('index')
         else:
-            # Pass the invalid form back to the template if needed
             messages.error(request, "Form is invalid. Please check your entries.")
             return redirect('index')
 
@@ -240,7 +220,6 @@ def official_dashboard(request):
         'processed_today': processed_today,
         'active_page': 'dashboard' 
     }
-    # Point to the new 'official' subfolder
     return render(request, 'official/dashboard.html', context)
 
 @user_passes_test(is_official)
@@ -306,11 +285,9 @@ def family_relationships(request):
 # ADMIN-ONLY PAGES
 # ==========================================
 
-# Use a lambda to check for superuser status specifically
 @user_passes_test(lambda u: u.is_superuser)
 def user_accounts(request):
     User = get_user_model()
-    # Show all non-resident accounts
     accounts = User.objects.filter(is_resident=False).order_by('username')
     context = {
         'accounts': accounts,
@@ -424,7 +401,7 @@ def verification_queue(request):
     pending_residents = ResidentProfile.objects.filter(is_verified=False).order_by('user__date_joined')
     context = {
         'pending_residents': pending_residents,
-        'active_page': 'dashboard' # Highlights 'Dashboard' in sidebar
+        'active_page': 'dashboard'
     }
     return render(request, 'official/verification_queue.html', context)
 
@@ -446,7 +423,7 @@ def reject_resident(request, resident_id):
     AuditLog.objects.create(user=request.user, action='REJECT_USER', details=f"Rejected and deleted resident: {user.username}", ip_address=request.META.get('REMODE_ADDR'))
     
     profile.delete()
-    user.delete() # Deletes the User login and the profile
+    user.delete()
     messages.error(request, f"Resident {user.username} has been rejected and deleted.")
     return redirect('verification_queue')
 
@@ -472,3 +449,86 @@ def complete_request(request, request_id):
     AuditLog.objects.create(user=request.user, action='UPDATE_REQUEST', details=f"Completed {req.request_type} for {req.resident.user.username}", ip_address=request.META.get('REMOTE_ADDR'))
     messages.success(request, f"Request FR{req.id:03d} marked as completed.")
     return redirect('form_requests')
+
+@user_passes_test(is_official)
+def family_relationships(request):
+    families = Family.objects.all().order_by('-id')
+    no_family_residents = ResidentProfile.objects.filter(family_members__isnull=True, is_verified=True)
+    form = FamilyForm()
+    
+    context = {
+        'families': families,
+        'no_family_residents' : no_family_residents,
+        'form': form,
+        'active_page': 'family_relationships'
+    }
+    return render(request, 'official/family_relationships.html', context)
+
+@user_passes_test(is_official)
+def add_family(request):
+    if request.method == 'POST':
+        form = FamilyForm(request.POST)
+        if form.is_valid():
+            family = form.save()
+            
+            head_resident = family.head_of_family
+            family.members.add(head_resident) 
+
+            AuditLog.objects.create(
+                user=request.user, 
+                action='CREATE_FAMILY', 
+                details=f"Created family ID {family.id}",
+                ip_address=request.META.get('REMOTE_ADDR')
+            )
+            messages.success(request, "Family created successfully.")
+    return redirect('family_relationships')
+
+@user_passes_test(is_official)
+def update_family(request, family_id):
+    family = get_object_or_404(Family, id=family_id)
+    if request.method == 'POST':
+        form = FamilyForm(request.POST, instance=family)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Family details updated.")
+        else:
+            messages.error(request, "Error updating family.")
+    return redirect('family_relationships')
+
+@user_passes_test(is_official)
+def delete_family(request, family_id):
+    family = get_object_or_404(Family, id=family_id)
+    family.delete()
+    
+    messages.success(request, "Family record deleted.")
+    return redirect('family_relationships')
+
+@user_passes_test(is_official)
+def add_member_to_family(request, family_id):
+    if request.method == 'POST':
+        family = get_object_or_404(Family, id=family_id)
+        resident_id = request.POST.get('resident_id')
+        
+        try:
+            resident = ResidentProfile.objects.get(id=resident_id)
+            
+            family.members.add(resident)
+            
+            messages.success(request, f"Added {resident.user.first_name} to the family.")
+        except ResidentProfile.DoesNotExist:
+            messages.error(request, "Resident not found.")
+            
+    return redirect('family_relationships')
+
+@user_passes_test(is_official)
+def remove_member_from_family(request, resident_id):
+    try:
+        resident = ResidentProfile.objects.get(id=resident_id)
+        
+        resident.family_members.clear()
+        
+        messages.warning(request, f"Removed {resident.user.first_name} from the family.")
+    except ResidentProfile.DoesNotExist:
+        messages.error(request, "Resident not found.")
+        
+    return redirect('family_relationships')

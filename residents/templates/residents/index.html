@@ -102,7 +102,6 @@
         var myModal = document.getElementById('scanModal');
         
         myModal.addEventListener('shown.bs.modal', function () {
-            // Reset view to camera every time modal opens
             document.getElementById('step_camera').style.display = 'block';
             document.getElementById('step_form').style.display = 'none';
             document.getElementById('status_msg').innerText = "";
@@ -116,7 +115,6 @@
             Webcam.reset();
         });
 
-        // The Verification Logic
         function verifyFace() {
             document.getElementById('status_msg').innerHTML = "Scanning... <span class='spinner-border spinner-border-sm'></span>";
             
@@ -132,23 +130,19 @@
                 .then(response => response.json())
                 .then(data => {
                     if(data.status === 'success') {
-                        // Success Visuals
                         document.getElementById('status_msg').className = "mt-3 fw-bold text-success";
                         document.getElementById('status_msg').innerText = "Success!";
                         
-                        // Switch to Form after 1 second
                         setTimeout(() => {
                             document.getElementById('step_camera').style.display = 'none'; // Hide Camera
                             document.getElementById('step_form').style.display = 'block';  // Show Form
                             document.getElementById('modalTitle').innerText = "New Request";
                             
-                            // Fill Data
                             document.getElementById('resident_name').innerText = data.name;
                             document.getElementById('verified_resident_id').value = data.resident_id; 
                         }, 1000);
 
                     } else {
-                        // Error Visuals
                         document.getElementById('status_msg').className = "mt-3 fw-bold text-danger";
                         document.getElementById('status_msg').innerText = "Face Not Recognized. Try again.";
                     }
