@@ -47,7 +47,7 @@
 <!-- --- MAIN CONTENT --- -->
 <div class="main-content">
 
-    <!-- TAB 1: DASHBOARD OVERVIEW -->
+    <!-- DASHBOARD OVERVIEW -->
     <div class="tab-pane active" id="tab-dashboard">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -136,7 +136,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: MY REQUESTS -->
+    <!-- MY REQUESTS -->
     <div class="tab-pane" id="tab-requests">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -171,20 +171,15 @@
         {% endfor %}
     </div>
 
-    <!-- TAB 3: REGISTRATION FORMS -->
+    <!-- REGISTRATION FORMS -->
     <div class="tab-pane" id="tab-reg-forms">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1 class="page-title">My Registration Forms</h1>
                 <p class="page-subtitle">History of your profile and registration submissions</p>
             </div>
-            <!-- This button can be for a new "Profile Update" form -->
-            <button class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> New Registration
-            </button>
         </div>
 
-        <!-- This section is based on your screenshot -->
         <div class="request-card">
             <div class="d-flex align-items-center">
                 <div class="icon-box"><i class="bi bi-person-vcard-fill"></i></div>
@@ -208,8 +203,6 @@
 
 <!-- 
   "NEW REQUEST" MODAL
-  This modal is for LOGGED-IN users.
-  It auto-fills their ID and hides the face scan.
 -->
 <div class="modal fade" id="requestModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -225,7 +218,6 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Resident</label>
                         <input type="text" class="form-control" value="{{ profile.user.first_name }} {{ profile.user.last_name }} (ID: {{ profile.id }})" readonly disabled>
-                        <!-- The actual ID is sent, but hidden from the user -->
                         <input type="hidden" name="resident_id_input" value="{{ profile.id }}">
                     </div>
 
@@ -258,7 +250,6 @@
 <script>
     // JavaScript for switching tabs
     function showTab(tabName) {
-        // Hide all tabs
         document.querySelectorAll('.tab-pane').forEach(tab => {
             tab.classList.remove('active');
         });

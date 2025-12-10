@@ -1,7 +1,6 @@
 from django import forms
-from .models import User, ResidentProfile, ServiceRequest, Notification
+from .models import User, ResidentProfile, ServiceRequest, Notification, Family
 
-# --- THIS IS YOUR EXISTING RESIDENT REGISTRATION FORM ---
 class ResidentRegistrationForm(forms.ModelForm):
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter username', 'required': 'required'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Enter password', 'required': 'required'}))
@@ -65,11 +64,9 @@ class ResidentRegistrationForm(forms.ModelForm):
             profile.save()
         return profile
 
-# --- THIS IS YOUR EXISTING SERVICE REQUEST FORM ---
 class ServiceRequestForm(forms.ModelForm):
     class Meta:
         model = ServiceRequest
-        # Add the new document field
         fields = ['request_type', 'reason', 'supporting_document']
         widgets = {
             'request_type': forms.Select(attrs={'class': 'form-select'}, 
@@ -105,7 +102,6 @@ class OfficialAddResidentForm(forms.ModelForm):
 
     class Meta:
         model = ResidentProfile
-        # Fields an official would fill out
         fields = [
             'age', 'gender', 'middle_name', 'suffix', 'birthdate', 'contact_number', 
             'civil_status', 'education_level', 'job_status', 'purok', 
@@ -138,14 +134,13 @@ class OfficialAddResidentForm(forms.ModelForm):
         )
         profile = super().save(commit=False)
         profile.user = user
-        profile.is_verified = True # Automatically verify residents added by officials
+        profile.is_verified = True
         if commit:
             profile.save()
         return profile
 
 # --- NEW FORM FOR OFFICIALS TO RECORD A REQUEST (Use Case 3) ---
 class OfficialRecordRequestForm(forms.ModelForm):
-    # Field to select an existing, verified resident
     resident_id = forms.ModelChoiceField(
         queryset=ResidentProfile.objects.filter(is_verified=True),
         label="Select Resident",
@@ -165,8 +160,21 @@ class OfficialRecordRequestForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        # Link the selected resident to the request
         instance.resident = self.cleaned_data['resident_id']
         if commit:
             instance.save()
         return instance
+
+class FamilyForm(forms.ModelForm):
+    class Meta:
+        model = Family
+        fields = ['head_of_family', 'address']
+        widgets = {
+            'head_of_family': forms.Select(attrs={'class': 'form-select'}),
+            'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter complete address'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(FamilyForm, self).__init__(*args, **kwargs)
+        self.fields['head_of_family'].queryset = ResidentProfile.objects.filter(is_verified=True)
+        self.fields['head_of_family'].label_from_instance = lambda obj: f"{obj.user.first_name} {obj.user.last_name}"

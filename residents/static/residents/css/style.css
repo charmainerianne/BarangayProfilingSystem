@@ -1,16 +1,16 @@
-/* Core Styling - Matching Reference Images */
+/* Core Styling */
 :root {
-    --primary-blue: #3b82f6; /* Main accent blue */
-    --light-blue: #e0f2fe; /* For light backgrounds/hover states */
-    --text-dark: #374151; /* Darker text */
-    --text-medium: #6b7280; /* Medium gray text */
-    --text-light: #9ca3af; /* Lighter text/placeholders */
-    --bg-light-gray: #f9fafb; /* Lightest input/card background */
-    --border-gray: #e5e7eb; /* Subtle border color */
+    --primary-blue: #3b82f6;
+    --light-blue: #e0f2fe;
+    --text-dark: #374151;
+    --text-medium: #6b7280;
+    --text-light: #9ca3af;
+    --bg-light-gray: #f9fafb;
+    --border-gray: #e5e7eb;
     --card-bg: #ffffff;
-    --page-bg: #f5f7fb; /* Page background color */
-    --danger-red: #ef4444; /* Error color */
-    --success-green: #22c55e; /* Success color */
+    --page-bg: #f5f7fb;
+    --danger-red: #ef4444;
+    --success-green: #22c55e;
 }
 
 body {
@@ -23,11 +23,11 @@ body {
     justify-content: center;
     align-items: center;
     margin: 0;
-    padding: 20px; /* Padding for small screens */
+    padding: 20px;
 }
 
 /* Remove scrollbar if content fits */
-@media (min-height: 900px) { /* Adjust height as needed for your design */
+@media (min-height: 900px) {
     body {
         overflow: hidden; 
     }
@@ -35,13 +35,13 @@ body {
 
 .container {
     max-width: 900px;
-    width: 100%; /* Ensure it takes full width on smaller screens */
+    width: 100%;
 }
 
 /* Main Form Card */
 .form-card {
     background: var(--card-bg);
-    border-radius: 24px; /* More rounded corners for card */
+    border-radius: 24px;
     padding: 50px 60px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
     border: 1px solid #f0f3f6;
@@ -66,7 +66,7 @@ h2 {
     font-weight: 600;
     color: var(--text-dark);
     margin-bottom: 8px;
-    display: block; /* Ensure label takes full width */
+    display: block;
 }
 
 .text-danger {
@@ -77,13 +77,13 @@ h2 {
 .form-control, .form-select {
     background-color: var(--bg-light-gray);
     border: 1px solid var(--border-gray);
-    border-radius: 10px; /* Consistent rounded edges */
+    border-radius: 10px;
     padding: 12px 16px;
     color: var(--text-dark);
     font-size: 0.95rem;
     transition: all 0.2s ease;
     box-shadow: none;
-    line-height: 1.5; /* Ensure consistent line height */
+    line-height: 1.5;
 }
 
 /* Focus State (Blue Border) */
@@ -107,7 +107,7 @@ h2 {
     border-right: none;
     color: var(--text-medium);
     font-weight: 600;
-    border-radius: 10px 0 0 10px; /* Match input border radius */
+    border-radius: 10px 0 0 10px;
     padding: 12px 16px;
 }
 
@@ -118,10 +118,10 @@ h2 {
 
 /* Date Picker Icon (HTML5 default date input) */
 input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(40%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(50%) contrast(80%); /* Gray icon */
+    filter: invert(40%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(50%) contrast(80%);
     opacity: 0.7;
     cursor: pointer;
-    margin-left: 5px; /* Give a little space */
+    margin-left: 5px;
 }
 
 /* Buttons */
@@ -130,14 +130,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border: none;
     padding: 12px 35px;
     font-weight: 600;
-    border-radius: 10px; /* Rounded buttons */
+    border-radius: 10px;
     letter-spacing: 0.2px;
     transition: all 0.2s ease;
     box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
 }
 
 .btn-primary:hover {
-    background-color: #2b6cb0; /* Slightly darker blue */
+    background-color: #2b6cb0;
     box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
     transform: translateY(-1px);
 }
@@ -163,7 +163,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     align-items: center;
     margin-bottom: 50px;
     position: relative;
-    padding-bottom: 0px; /* Space for the progress bar below */
+    padding-bottom: 0px;
 }
 
 .step-circle {
@@ -195,11 +195,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: 2px;
     max-width: 100px;
     position: relative;
-    overflow: hidden; /* For the fill effect */
+    overflow: hidden;
 }
 
 .progress-line.active {
-    background: var(--primary-blue); /* Solid blue when active */
+    background: var(--primary-blue);
 }
 
 /* Animations for Step Sections */
@@ -220,7 +220,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* Error State */
 .input-error {
     border-color: var(--danger-red) !important;
-    background-color: #fef2f2 !important; /* Light red background */
+    background-color: #fef2f2 !important;
     animation: shake 0.3s ease-in-out;
 }
 
@@ -241,7 +241,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
 }
 .form-check-label {
-    font-weight: normal; /* Override bold label */
+    font-weight: normal;
     color: var(--text-dark);
 }
 
@@ -281,7 +281,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* Camera Placeholder Box */
-.camera-box { /* Renamed from camera-placeholder to camera-box for consistency */
+.camera-box {
     border: 1px solid var(--border-gray);
     border-radius: 12px;
     padding: 30px;
@@ -324,29 +324,29 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     margin: 0 auto;
     border-radius: 10px;
     overflow: hidden;
-    max-width: 100%; /* Ensure it fits */
+    max-width: 100%;
     height: auto;
-    display: block; /* To prevent extra space */
+    display: block;
 }
 #my_camera video {
-    border-radius: 10px; /* Apply to video element too */
+    border-radius: 10px;
 }
 
 
 /* "I'm not a robot" checkbox */
-.form-check { /* General form-check styling for all checkboxes/radios */
+.form-check {
     display: flex;
     align-items: center;
-    min-height: 1.5rem; /* Ensure consistent height */
-    padding-left: 0; /* Remove default Bootstrap padding */
+    min-height: 1.5rem;
+    padding-left: 0;
 }
 .form-check .form-check-input {
-    margin-left: 0; /* Remove default Bootstrap margin */
-    margin-right: 10px; /* Add custom spacing */
-    flex-shrink: 0; /* Prevent input from shrinking */
+    margin-left: 0;
+    margin-right: 10px;
+    flex-shrink: 0;
 }
 .form-check .form-check-label {
-    margin-bottom: 0; /* Align label */
+    margin-bottom: 0;
     font-weight: 500;
     color: var(--text-dark);
 }
@@ -375,8 +375,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .message-box {
-    background-color: #eff6ff; /* Light blue background */
-    border: 1px solid #dbeafe; /* Slightly darker blue border */
+    background-color: #eff6ff;
+    border: 1px solid #dbeafe;
     border-radius: 8px;
     padding: 15px 20px;
     display: flex;
@@ -388,8 +388,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     font-size: 0.95rem;
 }
 .message-box.success {
-    background-color: #dcfce7; /* Light green background */
-    border-color: #bbf7d0; /* Slightly darker green border */
+    background-color: #dcfce7;
+    border-color: #bbf7d0;
     color: var(--success-green);
 }
 .message-box i {
